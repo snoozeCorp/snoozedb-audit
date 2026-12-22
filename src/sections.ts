@@ -140,8 +140,36 @@ export function notAnalyzedLines({ summary }: Report): string[] {
   return [`${count} not analyzed`];
 }
 
+export interface IssueGroup {
+  message: string;
+  regions: string[];
+  actions: string[];
+}
+
+/** One group per message and set of refused actions: a refusal often covers many regions. */
+export function issueGroups(report: Report): IssueGroup[] {
+  const perRegion = new Map<string, { message: string; region: string; actions: string[] }>();
+  for (const { region, action, message } of report.issues) {
+    const key = JSON.stringify([message, region]);
+    const entry = perRegion.get(key) ?? { message, region, actions: [] };
+    entry.actions.push(action);
+    perRegion.set(key, entry);
+  }
+  const groups = new Map<string, IssueGroup>();
+  for (const { message, region, actions } of perRegion.values()) {
+    const key = JSON.stringify([message, actions]);
+    const group = groups.get(key) ?? { message, regions: [], actions };
+    group.regions.push(region);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 export function issueLines(report: Report): string[] {
-  return report.issues.map(({ region, action, message }) => `${region} ${action}: ${message}`);
+  return issueGroups(report).map(
+    ({ message, regions, actions }) =>
+      `${message}. Regions: ${regions.join(", ")}. Actions: ${actions.join(", ")}`,
+  );
 }
 
 /** Everything the total leaves out, so nothing disappears silently. */

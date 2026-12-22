@@ -81,9 +81,13 @@ function credentialsError(profile: string | null, reason: string): AwsAccessErro
 }
 
 /** Uses our own text for refusals: the AWS message contains the account ID and caller ARN. */
-function describeFailure(error: unknown, action: string): string {
+function describeFailure(error: unknown): string {
   const { name, message } = errorDetails(error);
-  if (DENIED_ERRORS.has(name)) return `Access denied: the IAM policy must allow ${action}`;
+  if (DENIED_ERRORS.has(name)) {
+    return message.includes("service control policy")
+      ? "Blocked by an AWS organization policy (SCP)"
+      : "Access denied: missing IAM permission";
+  }
   if (CREDENTIAL_ERRORS.has(name)) return `Credentials rejected in this region (${name})`;
   return `${name}: ${message}`;
 }
@@ -99,7 +103,7 @@ async function attempt<T>(
   } catch (error) {
     return {
       items: null,
-      issue: { region, action, message: describeFailure(error, action) },
+      issue: { region, action, message: describeFailure(error) },
       credentialsRejected: CREDENTIAL_ERRORS.has(errorDetails(error).name),
     };
   }
@@ -210,14 +214,13 @@ async function scanRegion(config: ClientConfig, extended: boolean) {
   ec2.destroy();
   // Without the instance list, every snapshot would look like an orphan.
   if (instances.issue) snapshots.items = null;
-  if (instances.issue && !instances.credentialsRejected) {
+  if (instances.issue && !snapshots.issue) {
     instances.issue.message += ". Snapshots in this region were not checked either";
   }
   return { instances, snapshots, addresses, volumes };
 }
 
 async function listRegions(config: ClientConfig, profile: string | null): Promise<string[]> {
-  const action = "ec2:DescribeRegions";
   const client = new EC2Client(config);
   try {
     const { Regions: regions = [] } = await client.send(new DescribeRegionsCommand({}));
@@ -225,7 +228,9 @@ async function listRegions(config: ClientConfig, profile: string | null): Promis
   } catch (error) {
     const { name, message } = errorDetails(error);
     if (CREDENTIAL_ERRORS.has(name)) throw credentialsError(profile, `${name}: ${message}`);
-    throw new AwsAccessError(`Could not list regions. ${describeFailure(error, action)}`);
+    throw new AwsAccessError(
+      `Could not list regions with ec2:DescribeRegions. ${describeFailure(error)}`,
+    );
   } finally {
     client.destroy();
   }

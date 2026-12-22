@@ -2,6 +2,7 @@ import { renderCsv } from "./csv.js";
 import type { Report } from "./report.js";
 import {
   findingSections,
+  issueGroups,
   issueLines,
   outsideTotalLines,
   totalLines,
@@ -60,7 +61,11 @@ function renderTable(report: Report): string[] {
     lines.push("Not in the total:", ...outside.map((line) => `  ${line}`), "");
   }
   if (!report.complete) {
-    const issues = issueLines(report).map((line) => `  ${plain(line)}`);
+    const issues = issueGroups(report).flatMap(({ message, regions, actions }) => [
+      `  ${plain(message)}`,
+      `    Regions: ${regions.join(", ")}`,
+      `    Actions: ${actions.join(", ")}`,
+    ]);
     lines.push("INCOMPLETE SCAN, totals are partial:", ...issues, "");
   }
   return lines;

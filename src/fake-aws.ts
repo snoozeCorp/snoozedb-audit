@@ -9,7 +9,9 @@ export interface FakeRequest {
 }
 
 /** Returns the XML inside the result element, or an error to send. */
-export type FakeHandler = (request: FakeRequest) => string | { status: number; code: string };
+export type FakeHandler = (
+  request: FakeRequest,
+) => string | { status: number; code: string; reason?: string };
 
 export interface FakeAws {
   url: string;
@@ -26,8 +28,8 @@ function body(action: string, xml: string): string {
   return `<${action}Response><${action}Result>${xml}</${action}Result></${action}Response>`;
 }
 
-function errorBody(action: string, code: string): string {
-  const error = `<Error><Code>${code}</Code><Message>arn:aws:iam::123456789012:user/x</Message></Error>`;
+function errorBody(action: string, code: string, reason = ""): string {
+  const error = `<Error><Code>${code}</Code><Message>arn:aws:iam::123456789012:user/x ${reason}</Message></Error>`;
   return isEc2(action)
     ? `<Response><Errors>${error}</Errors></Response>`
     : `<ErrorResponse>${error}</ErrorResponse>`;
@@ -48,7 +50,7 @@ export async function startFakeAws(handler: FakeHandler): Promise<FakeAws> {
       const result = handler(parsed);
       const failed = typeof result !== "string";
       response.writeHead(failed ? result.status : 200, { "content-type": "text/xml" });
-      response.end(failed ? errorBody(action, result.code) : body(action, result));
+      response.end(failed ? errorBody(action, result.code, result.reason) : body(action, result));
     });
   });
   await new Promise<void>((resolve) => {

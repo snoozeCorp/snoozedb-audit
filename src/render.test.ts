@@ -96,6 +96,22 @@ describe("render", () => {
     expect(text).not.toContain("No waste found");
   });
 
+  it("groups the same refusal across regions and actions", () => {
+    const regions = ["ap-south-1", "eu-north-1", "us-east-1"];
+    const actions = ["rds:DescribeDBInstances", "rds:DescribeDBSnapshots"];
+    const issues = regions.flatMap((region) =>
+      actions.map((action) => ({ region, action, message: "Blocked" })),
+    );
+    issues.push({ region: "eu-west-3", action: "ec2:DescribeVolumes", message: "Other" });
+    const text = render(report({ issues }), "table", { cta: false });
+    expect(text).toContain(
+      "  Blocked\n" +
+        "    Regions: ap-south-1, eu-north-1, us-east-1\n" +
+        "    Actions: rds:DescribeDBInstances, rds:DescribeDBSnapshots\n" +
+        "  Other\n    Regions: eu-west-3\n    Actions: ec2:DescribeVolumes\n",
+    );
+  });
+
   it("shows unknown prices as unknown", () => {
     const unknown = report({
       instances: [db({ engineVersion: "13.9", instanceClass: "db.zz9.large" })],

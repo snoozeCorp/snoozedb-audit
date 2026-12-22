@@ -203,6 +203,16 @@ describe("scan", () => {
     expect(result.issues[0]?.message).not.toContain("arn:");
   });
 
+  it("does not blame the IAM policy for an organization policy", async () => {
+    const reason = "with an explicit deny in a service control policy: arn:aws:organizations::1";
+    await serve(() => ({ status: 403, code: "AccessDenied", reason }));
+    const { issues } = await scan(ONE_REGION);
+    for (const { message } of issues) {
+      expect(message).toMatch(/^Blocked by an AWS organization policy \(SCP\)/);
+      expect(message).not.toMatch(/IAM|arn:/);
+    }
+  });
+
   it("does not report snapshots as orphans when instances could not be read", async () => {
     await serve((request) =>
       request.action === "DescribeDBInstances"
