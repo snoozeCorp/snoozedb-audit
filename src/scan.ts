@@ -68,11 +68,15 @@ function errorDetails(error: unknown): { name: string; message: string } {
 }
 
 function credentialsError(profile: string | null, reason: string): AwsAccessError {
-  const target = profile ? `profile "${profile}"` : "the default credential chain";
-  const login = profile ? `aws sso login --profile ${profile}` : "aws sso login";
+  const fromEnvironment = process.env["AWS_PROFILE"];
+  const name = profile ?? fromEnvironment;
+  const origin = profile ? "" : ", from AWS_PROFILE";
+  const target = name ? `profile "${name}"${origin}` : "the default credential chain";
+  const login = name ? `aws sso login --profile ${name}` : "aws sso login";
   return new AwsAccessError(
     `AWS credentials are missing, expired or invalid (${target}).\n` +
-      `Reason: ${reason}\nWith AWS SSO, run: ${login}`,
+      `Reason: ${reason}\nWith AWS SSO, run: ${login}\n` +
+      "To use another profile, add --profile <name>",
   );
 }
 

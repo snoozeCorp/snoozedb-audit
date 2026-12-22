@@ -228,6 +228,16 @@ describe("scan", () => {
     await expect(scan(ONE_REGION)).rejects.toThrow(/aws sso login/);
   });
 
+  it("names the profile set by AWS_PROFILE when its credentials are rejected", async () => {
+    vi.stubEnv("AWS_ACCESS_KEY_ID", undefined);
+    vi.stubEnv("AWS_SECRET_ACCESS_KEY", undefined);
+    vi.stubEnv("AWS_PROFILE", "other");
+    await serve(() => ({ status: 403, code: "InvalidClientTokenId" }));
+    await expect(scan(ONE_REGION)).rejects.toThrow(
+      /profile "other", from AWS_PROFILE[^]*--profile other/,
+    );
+  });
+
   it("keeps going when only one region rejects the credentials of an empty account", async () => {
     await serve(({ action, region }) => {
       if (action === "DescribeRegions") return REGIONS;
