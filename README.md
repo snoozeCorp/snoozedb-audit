@@ -4,7 +4,7 @@ Finds AWS RDS waste from your terminal, with read-only calls and your own AWS cr
 
 **Zero telemetry, runs 100% locally.** No account, no sign-up. The only network calls go to AWS.
 
-![Sample report: Extended Support, off-hours scheduling and orphaned snapshots](docs/screenshot.svg)
+![Sample report: Extended Support, off-hours scheduling and orphaned snapshots](https://raw.githubusercontent.com/snoozeCorp/snoozedb-audit/main/docs/screenshot.svg)
 
 ## Why now
 
@@ -14,22 +14,14 @@ PostgreSQL 12 goes from about $584 to $1,168 a month, on top of its normal price
 
 ## Usage
 
-Requires Node.js 22 or later. The package is not on npm yet, so do not install `snoozedb-audit` from
-there. Run it from source:
+Requires Node.js 22 or later.
 
 ```bash
-git clone https://github.com/snoozeCorp/snoozedb-audit.git
-cd snoozedb-audit
-npm ci --ignore-scripts
-npm run build
+npx snoozedb-audit --region eu-west-3
 ```
 
 ```bash
-node dist/bin.js --region eu-west-3
-```
-
-```bash
-node dist/bin.js --all-regions --extended --profile my-sso-profile
+npx snoozedb-audit --all-regions --extended --profile my-sso-profile
 ```
 
 | Option             | Effect                                                             |
