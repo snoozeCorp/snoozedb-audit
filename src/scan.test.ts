@@ -100,6 +100,35 @@ describe("scan", () => {
     expect(snapshotCall?.params.get("SnapshotType")).toBe("manual");
   });
 
+  it("reads replication on both sides and the Extended Support opt-out", async () => {
+    const instance = (id: string, extra: string) =>
+      `<DBInstance><DBInstanceIdentifier>${id}</DBInstanceIdentifier>${extra}</DBInstance>`;
+    const list = [
+      instance(
+        "source",
+        "<ReadReplicaDBInstanceIdentifiers><ReadReplicaDBInstanceIdentifier>replica" +
+          "</ReadReplicaDBInstanceIdentifier></ReadReplicaDBInstanceIdentifiers>",
+      ),
+      instance(
+        "replica",
+        "<ReadReplicaSourceDBInstanceIdentifier>source</ReadReplicaSourceDBInstanceIdentifier>",
+      ),
+      instance(
+        "opted-out",
+        "<EngineLifecycleSupport>open-source-rds-extended-support-disabled</EngineLifecycleSupport>",
+      ),
+    ];
+    await serve(({ action }) =>
+      action === "DescribeDBInstances" ? `<DBInstances>${list.join("")}</DBInstances>` : "",
+    );
+    const { instances } = await scan(ONE_REGION);
+    expect(instances.map((db) => [db.hasReplication, db.extendedSupportDisabled])).toEqual([
+      [true, false],
+      [true, false],
+      [false, true],
+    ]);
+  });
+
   it("only calls the read actions in the README policy", async () => {
     await serve(answer);
     await scan({ ...ONE_REGION, allRegions: true, extended: true });

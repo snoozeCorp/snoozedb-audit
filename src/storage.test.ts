@@ -22,6 +22,10 @@ describe("checkSnapshots", () => {
 
   it("keeps snapshots whose instance exists in the same region only", () => {
     const existing = db({ id: "gone" });
+    const paris = { region: "eu-west-3" };
+    expect(
+      checkSnapshots([{ ...snapshot, ...paris }], [{ ...existing, ...paris }], prices),
+    ).toEqual([]);
     expect(checkSnapshots([snapshot], [existing], prices)).toEqual([]);
     expect(checkSnapshots([snapshot], [{ ...existing, region: "eu-west-1" }], prices)).toHaveLength(
       1,
