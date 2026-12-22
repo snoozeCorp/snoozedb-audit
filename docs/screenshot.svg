@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 865 598" role="img" aria-label="Sample snoozedb-audit report in a terminal">
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<text x="20" y="33" fill="#e6edf3">$&#160;npx&#160;snoozedb-audit</text>
+<text x="20" y="51" fill="#e6edf3"></text>
+<text x="20" y="69" fill="#e6edf3">snoozedb-audit&#160;|&#160;us-east-1&#160;|&#160;2026-12-22&#160;|&#160;AWS&#160;prices&#160;of&#160;2026-12-18</text>
+<text x="20" y="87" fill="#e6edf3"></text>
+<text x="20" y="105" fill="#e6edf3">RDS&#160;Extended&#160;Support</text>
+<text x="20" y="123" fill="#8b949e">INSTANCE&#160;&#160;REGION&#160;&#160;&#160;&#160;&#160;ENGINE&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;CLASS&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;VCPU&#160;&#160;NOW&#160;/&#160;MONTH&#160;&#160;NEXT</text>
+<text x="20" y="141" fill="#e6edf3">orders&#160;&#160;&#160;&#160;us-east-1&#160;&#160;postgres&#160;12.22&#160;&#160;db.r6g.xlarge&#160;Multi-AZ&#160;&#160;4&#160;&#160;&#160;&#160;&#160;$584.00&#160;&#160;&#160;&#160;&#160;&#160;$1,168.00&#160;from&#160;2027-03-01</text>
+<text x="20" y="159" fill="#e6edf3">billing&#160;&#160;&#160;us-east-1&#160;&#160;postgres&#160;14.15&#160;&#160;db.m6g.large&#160;Multi-AZ&#160;&#160;&#160;2&#160;&#160;&#160;&#160;&#160;$0.00&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$292.00&#160;from&#160;2027-03-01</text>
+<text x="20" y="177" fill="#e6edf3">vCPU&#160;x&#160;regional&#160;rate&#160;x&#160;730&#160;hours.&#160;A&#160;Multi-AZ&#160;standby&#160;is&#160;billed&#160;too.</text>
+<text x="20" y="195" fill="#e6edf3"></text>
+<text x="20" y="213" fill="#e6edf3">Off-hours&#160;scheduling,&#160;non-production&#160;RDS</text>
+<text x="20" y="231" fill="#8b949e">INSTANCE&#160;&#160;&#160;&#160;&#160;REGION&#160;&#160;&#160;&#160;&#160;ENGINE&#160;&#160;&#160;&#160;CLASS&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;SAVING&#160;/&#160;MONTH</text>
+<text x="20" y="249" fill="#e6edf3">api-staging&#160;&#160;us-east-1&#160;&#160;postgres&#160;&#160;db.r6g.xlarge&#160;&#160;$220.96</text>
+<text x="20" y="267" fill="#e6edf3">etl-dev&#160;&#160;&#160;&#160;&#160;&#160;us-east-1&#160;&#160;postgres&#160;&#160;db.m6g.large&#160;&#160;&#160;$78.07</text>
+<text x="20" y="285" fill="#e6edf3">On-demand&#160;compute&#160;saved&#160;by&#160;running&#160;Monday&#160;to&#160;Friday&#160;08:00-19:00&#160;only&#160;(67.3%).</text>
+<text x="20" y="303" fill="#e6edf3">Reserved&#160;Instances&#160;reduce&#160;the&#160;real&#160;saving.</text>
+<text x="20" y="321" fill="#e6edf3"></text>
+<text x="20" y="339" fill="#e6edf3">Orphaned&#160;manual&#160;RDS&#160;snapshots</text>
+<text x="20" y="357" fill="#8b949e">SNAPSHOT&#160;&#160;&#160;REGION&#160;&#160;&#160;&#160;&#160;MISSING&#160;INSTANCE&#160;&#160;ALLOCATED&#160;&#160;COST&#160;/&#160;MONTH</text>
+<text x="20" y="375" fill="#e6edf3">crm-final&#160;&#160;us-east-1&#160;&#160;crm&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;500&#160;GB&#160;&#160;&#160;&#160;&#160;up&#160;to&#160;$47.50</text>
+<text x="20" y="393" fill="#e6edf3">Upper&#160;bound:&#160;AWS&#160;bills&#160;the&#160;stored&#160;size,&#160;which&#160;can&#160;be&#160;smaller&#160;than&#160;the&#160;allocated&#160;size.</text>
+<text x="20" y="411" fill="#e6edf3"></text>
+<text x="20" y="429" fill="#7ee787">TOTAL:&#160;$883.03&#160;/&#160;month,&#160;$10,596.32&#160;/&#160;year</text>
+<text x="20" y="447" fill="#e6edf3">&#160;&#160;Extended&#160;Support&#160;today:&#160;$584.00</text>
+<text x="20" y="465" fill="#e6edf3">&#160;&#160;Off-hours&#160;scheduling:&#160;$299.03</text>
+<text x="20" y="483" fill="#e6edf3"></text>
+<text x="20" y="501" fill="#e6edf3">Not&#160;in&#160;the&#160;total:</text>
+<text x="20" y="519" fill="#e6edf3">&#160;&#160;Extended&#160;Support&#160;from&#160;2027-03-01:&#160;$1,460.00&#160;/&#160;month,&#160;if&#160;nothing&#160;is&#160;upgraded</text>
+<text x="20" y="537" fill="#e6edf3">&#160;&#160;Orphaned&#160;snapshots:&#160;up&#160;to&#160;$47.50&#160;/&#160;month</text>
+<text x="20" y="555" fill="#e6edf3"></text>
+<text x="20" y="573" fill="#e6edf3">Automate&#160;off-hours&#160;sleep&#160;&amp;&#160;Slack&#160;wake-up&#160;for&#160;non-prod&#160;AWS:&#160;https://snoozedb.com</text>
+</g>
+</svg>

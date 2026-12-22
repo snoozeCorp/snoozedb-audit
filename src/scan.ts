@@ -193,9 +193,9 @@ async function scanRegion(config: ClientConfig, extended: boolean) {
   ]);
   rds.destroy();
   ec2.destroy();
-  if (instances.issue) {
-    // Without the instance list, every snapshot would look like an orphan.
-    snapshots.items = null;
+  // Without the instance list, every snapshot would look like an orphan.
+  if (instances.issue) snapshots.items = null;
+  if (instances.issue && !instances.credentialsRejected) {
     instances.issue.message += ". Snapshots in this region were not checked either";
   }
   return { instances, snapshots, addresses, volumes };
