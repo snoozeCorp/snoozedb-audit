@@ -1,0 +1,51 @@
+{
+  "name": "snoozedb-audit",
+  "version": "0.1.0",
+  "description": "Local, read-only AWS RDS cost audit: Extended Support, off-hours scheduling, orphaned snapshots",
+  "keywords": [
+    "aws",
+    "cost",
+    "extended-support",
+    "finops",
+    "rds"
+  ],
+  "homepage": "https://github.com/snoozeCorp/snoozedb-audit#readme",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/snoozeCorp/snoozedb-audit.git"
+  },
+  "bin": {
+    "snoozedb-audit": "dist/bin.js"
+  },
+  "files": [
+    "data",
+    "dist"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "check": "npm run lint && npm run format:check && npm run types && npm test && npm run build",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --deny-warnings",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "types": "tsc --noEmit",
+    "update-prices": "node scripts/update-prices.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ec2": "3.1196.0",
+    "@aws-sdk/client-rds": "3.1196.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
