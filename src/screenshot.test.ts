@@ -20,6 +20,7 @@ const SAMPLE = scanResult({
       id: "crm-final",
       region: "us-east-1",
       sourceInstanceId: "crm",
+      sourceResourceId: "db-GONE",
       copiedFromRegion: null,
       allocatedGb: 500,
     },

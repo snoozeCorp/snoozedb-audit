@@ -1,5 +1,5 @@
 import { computeHourly, type PriceTable } from "./prices.js";
-import { HOURS_PER_MONTH, type DbInstance } from "./types.js";
+import { HOURS_PER_MONTH, isRunning, type DbInstance } from "./types.js";
 
 const HOURS_PER_WEEK = 168;
 /** Monday to Friday, 08:00-19:00. */
@@ -38,7 +38,7 @@ export interface SchedulingFinding {
 function words(text: string): string[] {
   return text
     .toLowerCase()
-    .replaceAll(/\b(non|pre)[-_. ]?prod(?:uction)?(?![a-z])/g, "$1prod")
+    .replaceAll(/(?<![a-z0-9])(non|pre)[-_. ]?prod(?:uction)?(?![a-z])/g, "$1prod")
     .split(/[^a-z0-9]+/)
     .map((word) => word.replace(/\d+$/, ""));
 }
@@ -54,7 +54,7 @@ export function classifyEnvironment(id: string, tags: Record<string, string>): E
 
 /** RDS refuses to stop replicated instances and SQL Server Multi-AZ. */
 function canBeStopped(db: DbInstance): boolean {
-  if (db.stopped || db.inCluster || db.hasReplication) return false;
+  if (!isRunning(db) || db.inCluster || db.hasReplication) return false;
   return !(db.multiAz && db.engine.startsWith("sqlserver"));
 }
 

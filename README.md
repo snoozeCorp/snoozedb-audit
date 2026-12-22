@@ -65,7 +65,8 @@ The tool can only call these five actions. A test fails if the code imports any 
 ## What it checks
 
 A month is 730 hours. RDS prices come from the public AWS price list and are embedded in the package.
-Every report shows their date.
+Every report shows their date. With `--format csv`, the date, scan errors and skipped clusters go to
+stderr.
 
 **RDS Extended Support.** For RDS for MySQL and PostgreSQL: vCPUs x regional rate x 730, doubled for
 Multi-AZ because AWS also bills the standby. Shows the charge today and the next increase.
@@ -90,8 +91,8 @@ unattached EBS volumes.
 - EBS volumes are priced at us-east-1 storage rates, without provisioned IOPS or throughput.
 - Prices are on-demand, without Reserved Instances, credits or private discounts.
 - Aurora and Multi-AZ DB clusters are counted but not analyzed.
-- Stopped instances are counted at $0 of Extended Support. The AWS pricing pages say the charge stops
-  when an instance is shut down.
+- Instances in a [state AWS does not bill for compute](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/accessing-monitoring.html),
+  such as `stopped` or `failed`, count as $0.
 - AWS has not listed PostgreSQL 14, PostgreSQL 15 or MySQL 8.4 Extended Support rates yet.
   Projections use the rate shared by every other version in the region.
 - Profiles that ask for an MFA code are not supported. Export temporary credentials first.

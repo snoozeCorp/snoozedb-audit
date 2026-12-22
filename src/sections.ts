@@ -19,8 +19,8 @@ export function classLabel(finding: { instanceClass: string; multiAz: boolean })
 function currentCharge(finding: ExtendedSupportFinding): string {
   if (finding.status === "not-analyzed") return "not analyzed";
   const amount = usd(finding.currentMonthlyUsd);
-  if (finding.status !== "stopped") return amount;
-  return `${amount} (stopped, ${usd(finding.runningMonthlyUsd)} if running)`;
+  if (finding.status !== "not-running") return amount;
+  return `${amount} (${finding.dbStatus}, ${usd(finding.runningMonthlyUsd)} if running)`;
 }
 
 function whatIsNext(finding: ExtendedSupportFinding): string {
@@ -68,7 +68,7 @@ function schedulingSection(findings: readonly SchedulingFinding[]): Section {
   };
 }
 
-function snapshotSource(finding: SnapshotFinding): string {
+export function snapshotSource(finding: SnapshotFinding): string {
   const copied = finding.copiedFromRegion ? ` (copied from ${finding.copiedFromRegion})` : "";
   return `${finding.sourceInstanceId}${copied}`;
 }
@@ -134,6 +134,16 @@ export function totalLines(report: Report): string[] {
   return lines;
 }
 
+export function notAnalyzedLines({ summary }: Report): string[] {
+  if (summary.clusterInstanceCount === 0) return [];
+  const count = plural(summary.clusterInstanceCount, "Aurora or Multi-AZ DB cluster instance");
+  return [`${count} not analyzed`];
+}
+
+export function issueLines(report: Report): string[] {
+  return report.issues.map(({ region, action, message }) => `${region} ${action}: ${message}`);
+}
+
 /** Everything the total leaves out, so nothing disappears silently. */
 export function outsideTotalLines(report: Report): string[] {
   const { summary } = report;
@@ -159,9 +169,5 @@ export function outsideTotalLines(report: Report): string[] {
   if (summary.excludedCount > 0) {
     lines.push(`${plural(summary.excludedCount, "finding")} with an unknown price`);
   }
-  if (summary.clusterInstanceCount > 0) {
-    const count = plural(summary.clusterInstanceCount, "Aurora or Multi-AZ DB cluster instance");
-    lines.push(`${count} not analyzed`);
-  }
-  return lines;
+  return [...lines, ...notAnalyzedLines(report)];
 }

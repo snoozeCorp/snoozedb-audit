@@ -6,6 +6,7 @@ import { startFakeAws, type FakeAws, type FakeHandler } from "./fake-aws.js";
 import { AwsAccessError, resolveRegion, scan } from "./scan.js";
 
 const INSTANCE = `<DBInstance><DBInstanceIdentifier>orders</DBInstanceIdentifier>
+  <DbiResourceId>db-1</DbiResourceId>
   <Engine>postgres</Engine><EngineVersion>12.22</EngineVersion>
   <DBInstanceClass>db.r6g.xlarge</DBInstanceClass><MultiAZ>true</MultiAZ>
   <DBInstanceStatus>available</DBInstanceStatus>
@@ -17,7 +18,7 @@ const CLUSTER_MEMBER = `<DBInstance><DBInstanceIdentifier>member</DBInstanceIden
   <DBClusterIdentifier>cluster</DBClusterIdentifier>
   <DBInstanceStatus>stopped</DBInstanceStatus></DBInstance>`;
 const SNAPSHOTS = `<DBSnapshots>
-  <DBSnapshot><DBSnapshotIdentifier>old</DBSnapshotIdentifier>
+  <DBSnapshot><DBSnapshotIdentifier>old</DBSnapshotIdentifier><DbiResourceId>db-2</DbiResourceId>
     <DBInstanceIdentifier>gone</DBInstanceIdentifier><AllocatedStorage>100</AllocatedStorage>
     <Status>available</Status><SourceRegion>eu-west-1</SourceRegion></DBSnapshot>
   <DBSnapshot><DBSnapshotIdentifier>making</DBSnapshotIdentifier>
@@ -87,14 +88,22 @@ describe("scan", () => {
     const result = await scan(ONE_REGION);
     expect(result.issues).toEqual([]);
     expect(result.instances).toMatchObject([
-      { id: "orders", multiAz: true, stopped: false, inCluster: false, tags: { env: "dev" } },
-      { id: "member", multiAz: false, stopped: true, inCluster: true, tags: {} },
+      {
+        id: "orders",
+        resourceId: "db-1",
+        multiAz: true,
+        status: "available",
+        inCluster: false,
+        tags: { env: "dev" },
+      },
+      { id: "member", multiAz: false, status: "stopped", inCluster: true, tags: {} },
     ]);
     expect(result.snapshots).toEqual([
       {
         id: "old",
         region: "us-east-1",
         sourceInstanceId: "gone",
+        sourceResourceId: "db-2",
         copiedFromRegion: "eu-west-1",
         allocatedGb: 100,
       },
@@ -115,6 +124,15 @@ describe("scan", () => {
         "<ReadReplicaSourceDBInstanceIdentifier>source</ReadReplicaSourceDBInstanceIdentifier>",
       ),
       instance(
+        "aurora-source",
+        "<ReadReplicaDBClusterIdentifiers><ReadReplicaDBClusterIdentifier>cluster" +
+          "</ReadReplicaDBClusterIdentifier></ReadReplicaDBClusterIdentifiers>",
+      ),
+      instance(
+        "cluster-replica",
+        "<ReadReplicaSourceDBClusterIdentifier>cluster</ReadReplicaSourceDBClusterIdentifier>",
+      ),
+      instance(
         "opted-out",
         "<EngineLifecycleSupport>open-source-rds-extended-support-disabled</EngineLifecycleSupport>",
       ),
@@ -124,6 +142,8 @@ describe("scan", () => {
     );
     const { instances } = await scan(ONE_REGION);
     expect(instances.map((db) => [db.hasReplication, db.extendedSupportDisabled])).toEqual([
+      [true, false],
+      [true, false],
       [true, false],
       [true, false],
       [false, true],

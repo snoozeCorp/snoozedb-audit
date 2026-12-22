@@ -100,6 +100,17 @@ describe("run", () => {
     expect(stdout).toContain("INCOMPLETE SCAN");
   });
 
+  it("reports what CSV cannot hold on stderr", async () => {
+    const issue = { region: "eu-west-3", action: "rds:DescribeDBSnapshots", message: "denied" };
+    const { code, stderr } = await invoke(["--format", "csv"], {
+      result: { issues: [issue], instances: [db({ inCluster: true })] },
+    });
+    expect(code).toBe(1);
+    expect(stderr).toContain("rds:DescribeDBSnapshots");
+    expect(stderr).toContain("1 Aurora or Multi-AZ DB cluster instance not analyzed");
+    expect(stderr).toContain("AWS prices of 2026-12-18");
+  });
+
   it("prints help and version", async () => {
     const help = await invoke(["--help"]);
     expect(help.code).toBe(0);

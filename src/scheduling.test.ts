@@ -16,6 +16,8 @@ describe("classifyEnvironment", () => {
     ["pre-prod-db", "non-prod"],
     ["non-prod", "non-prod"],
     ["nonproduction", "non-prod"],
+    ["app_non_prod", "non-prod"],
+    ["app_pre_prod", "non-prod"],
     ["prod-test", "prod"],
     ["live-orders", "prod"],
     ["prod2", "prod"],
@@ -65,7 +67,8 @@ describe("checkScheduling", () => {
 
   it("skips what cannot be stopped or gains nothing", () => {
     expect(check({ id: "orders-prod" })).toBeUndefined();
-    expect(check({ id: "dev", stopped: true })).toBeUndefined();
+    expect(check({ id: "dev", status: "stopped" })).toBeUndefined();
+    expect(check({ id: "dev", status: "failed" })).toBeUndefined();
     expect(check({ id: "dev", hasReplication: true })).toBeUndefined();
     expect(check({ id: "dev", inCluster: true })).toBeUndefined();
     expect(check({ id: "dev", engine: "sqlserver-se", multiAz: true })).toBeUndefined();

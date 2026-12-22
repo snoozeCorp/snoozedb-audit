@@ -17,6 +17,7 @@ describe("buildReport", () => {
           id: "s",
           region: "us-east-1",
           sourceInstanceId: "gone",
+          sourceResourceId: "db-GONE",
           copiedFromRegion: null,
           allocatedGb: 100,
         },

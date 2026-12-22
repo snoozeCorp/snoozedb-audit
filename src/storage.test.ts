@@ -8,6 +8,7 @@ const snapshot = {
   id: "final",
   region: "us-east-1",
   sourceInstanceId: "gone",
+  sourceResourceId: "db-GONE",
   copiedFromRegion: null,
   allocatedGb: 100,
 };
@@ -30,6 +31,13 @@ describe("checkSnapshots", () => {
     expect(checkSnapshots([snapshot], [{ ...existing, region: "eu-west-1" }], prices)).toHaveLength(
       1,
     );
+  });
+
+  it("recognizes a renamed instance by its resource ID", () => {
+    const renamed = db({ id: "orders-new", resourceId: "db-GONE" });
+    expect(checkSnapshots([snapshot], [renamed], prices)).toEqual([]);
+    const unidentified = { ...snapshot, sourceResourceId: "" };
+    expect(checkSnapshots([unidentified], [db({ resourceId: "" })], prices)).toHaveLength(1);
   });
 
   it("does not guess a price for an unknown region", () => {

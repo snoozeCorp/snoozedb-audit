@@ -12,6 +12,7 @@ const snapshot = {
   id: "final",
   region: "us-east-1",
   sourceInstanceId: "gone",
+  sourceResourceId: "db-GONE",
   copiedFromRegion: "eu-west-1",
   allocatedGb: 100,
 };
@@ -20,7 +21,7 @@ const full = report(
     instances: [
       db({ engineVersion: "12.22" }),
       db({ id: "api-dev", multiAz: false }),
-      db({ id: "legacy", multiAz: false, engineVersion: "13.9", stopped: true }),
+      db({ id: "legacy", multiAz: false, engineVersion: "13.9", status: "stopped" }),
       db({ id: "frozen", engineVersion: "14.15", extendedSupportDisabled: true }),
       db({ id: "member", engine: "aurora-mysql", inCluster: true }),
     ],
@@ -69,6 +70,7 @@ describe("render", () => {
         "584.00,true,2027-03-01,1168.00",
     );
     expect(lines.find((line) => line.startsWith("snapshot,"))).toContain("9.50,false");
+    expect(lines.find((line) => line.startsWith("snapshot,"))).toContain("copied from eu-west-1");
   });
 
   it("adds the CTA last, to table and markdown only", () => {

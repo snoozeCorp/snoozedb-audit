@@ -1,6 +1,12 @@
 import { renderCsv } from "./csv.js";
 import type { Report } from "./report.js";
-import { findingSections, outsideTotalLines, totalLines, type Section } from "./sections.js";
+import {
+  findingSections,
+  issueLines,
+  outsideTotalLines,
+  totalLines,
+  type Section,
+} from "./sections.js";
 import { markdownCell, plain, plural, usd } from "./text.js";
 
 export const FORMATS = ["table", "json", "markdown", "csv"] as const;
@@ -21,10 +27,6 @@ function scope(report: Report): string {
 function totalLine(report: Report): string {
   const { monthlyUsd, annualUsd } = report.summary;
   return `${usd(monthlyUsd)} / month, ${usd(annualUsd)} / year`;
-}
-
-function issueLines(report: Report): string[] {
-  return report.issues.map(({ region, action, message }) => `${region} ${action}: ${message}`);
 }
 
 function alignedTable({ headers, rows }: Section): string[] {

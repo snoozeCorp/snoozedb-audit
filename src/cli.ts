@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { csvNotices } from "./csv.js";
 import { loadPrices } from "./prices.js";
 import { FORMATS, render, type Format } from "./render.js";
 import { buildReport } from "./report.js";
@@ -113,6 +114,7 @@ async function audit(options: Options, deps: CliDependencies): Promise<number> {
   deps.stderr(`Reading ${allRegions ? "all enabled regions" : region} (read-only)...\n`);
   const scan = await deps.scan({ region, allRegions, profile, extended });
   const report = buildReport({ scan, prices: loadPrices(), now: deps.now(), extended });
+  if (format === "csv") deps.stderr(csvNotices(report));
   deps.stdout(render(report, format, { cta }));
   return report.complete ? EXIT.ok : EXIT.awsError;
 }

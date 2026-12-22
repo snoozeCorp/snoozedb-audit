@@ -1,13 +1,13 @@
 import { CALENDAR, daysUntil, type MajorCalendar } from "./calendar.js";
 import { extendedRates, rdsVcpu, type ExtendedRates, type PriceTable } from "./prices.js";
-import { HOURS_PER_MONTH, type DbInstance } from "./types.js";
+import { HOURS_PER_MONTH, isRunning, type DbInstance } from "./types.js";
 
 const NOTICE_DAYS = 180;
 
 export type ExtendedSupportStatus =
   | "charged"
   | "upcoming"
-  | "stopped"
+  | "not-running"
   | "opted-out"
   | "not-analyzed";
 
@@ -20,11 +20,13 @@ export interface ExtendedSupportFinding {
   instanceClass: string;
   multiAz: boolean;
   vcpu: number | null;
+  /** AWS status of the instance, such as "available" or "stopped". */
+  dbStatus: string;
   status: ExtendedSupportStatus;
   /** Rate applied today, per vCPU-hour. */
   hourlyRateUsd: number | null;
   currentMonthlyUsd: number | null;
-  /** What a stopped instance would pay today if it were running. */
+  /** What an instance that is not running would pay today if it were. */
   runningMonthlyUsd: number | null;
   next: { date: string; monthlyUsd: number | null } | null;
   /** Last day of standard support, for instances AWS will upgrade because they opted out. */
@@ -98,6 +100,7 @@ function baseFinding(db: DbInstance, prices: PriceTable): ExtendedSupportFinding
     instanceClass: db.instanceClass,
     multiAz: db.multiAz,
     vcpu: rdsVcpu(prices, db.instanceClass),
+    dbStatus: db.status,
     status: "not-analyzed",
     hourlyRateUsd: null,
     currentMonthlyUsd: null,
@@ -127,16 +130,17 @@ function chargeFinding(
   now: Date,
 ): ExtendedSupportFinding {
   const phase = phaseOn(calendar, now);
-  const running = monthlyCharge(db, calendar, prices, now);
+  const running = isRunning(db);
+  const charge = monthlyCharge(db, calendar, prices, now);
   const nextDate = nextIncrease(calendar, phase);
   const activeStatus = phase === "standard" ? "upcoming" : "charged";
   const endsSoon = daysUntil(calendar.extendedEndsOn, now) <= NOTICE_DAYS;
   return {
     ...baseFinding(db, prices),
-    status: db.stopped ? "stopped" : activeStatus,
+    status: running ? activeStatus : "not-running",
     hourlyRateUsd: rateFor(phase, extendedRates(prices, db.region)),
-    currentMonthlyUsd: db.stopped ? 0 : running,
-    runningMonthlyUsd: db.stopped ? running : null,
+    currentMonthlyUsd: running ? charge : 0,
+    runningMonthlyUsd: running ? null : charge,
     next:
       nextDate === null
         ? null
@@ -174,15 +178,20 @@ export function checkExtendedSupport(
     .filter((finding) => finding !== null);
 }
 
+function upcomingIncrease(db: DbInstance, now: Date): string | null {
+  if (db.inCluster || db.extendedSupportDisabled) return null;
+  const calendar = CALENDAR.get(db.engine)?.get(majorVersion(db.engine, db.engineVersion));
+  return calendar ? nextIncrease(calendar, phaseOn(calendar, now)) : null;
+}
+
 /** The running fleet's monthly charge on the day of its earliest upcoming increase. */
 export function projectFleet(
   instances: readonly DbInstance[],
   prices: PriceTable,
   now: Date,
 ): FleetProjection | null {
-  const running = instances.filter((db) => !db.stopped);
-  const active = checkExtendedSupport(running, prices, now);
-  const dates = active.flatMap((finding) => (finding.next ? [finding.next.date] : []));
+  const running = instances.filter(isRunning);
+  const dates = running.map((db) => upcomingIncrease(db, now)).filter((day) => day !== null);
   const [date] = dates.toSorted();
   if (!date) return null;
   let monthlyUsd = 0;

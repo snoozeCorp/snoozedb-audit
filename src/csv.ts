@@ -1,6 +1,6 @@
 import type { Report } from "./report.js";
-import { classLabel } from "./sections.js";
-import { csvField } from "./text.js";
+import { classLabel, issueLines, notAnalyzedLines, snapshotSource } from "./sections.js";
+import { csvField, plain } from "./text.js";
 
 const HEADER =
   "check,region,resource,details,status,monthly_usd,in_total,next_date,next_monthly_usd";
@@ -61,7 +61,7 @@ function rows(report: Report): CsvRow[] {
       check: "snapshot",
       region: finding.region,
       id: finding.id,
-      details: `${finding.allocatedGb} GB from ${finding.sourceInstanceId}`,
+      details: `${finding.allocatedGb} GB from ${snapshotSource(finding)}`,
       status: "upper-bound",
       monthlyUsd: finding.maxMonthlyUsd,
       inTotal: false,
@@ -85,6 +85,13 @@ function rows(report: Report): CsvRow[] {
       inTotal: !finding.estimated,
     })),
   ];
+}
+
+/** What the CSV rows cannot hold, for stderr. */
+export function csvNotices(report: Report): string {
+  const issues = issueLines(report).map((issue) => `INCOMPLETE SCAN: ${issue}`);
+  const lines = [`AWS prices of ${report.priceListDate}`, ...notAnalyzedLines(report), ...issues];
+  return `${lines.map(plain).join("\n")}\n`;
 }
 
 export function renderCsv(report: Report): string {

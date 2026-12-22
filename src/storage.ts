@@ -44,10 +44,12 @@ export function checkSnapshots(
   instances: readonly DbInstance[],
   prices: PriceTable,
 ): SnapshotFinding[] {
-  const existing = new Set(instances.map((db) => instanceKey(db.region, db.id)));
+  const names = new Set(instances.map((db) => instanceKey(db.region, db.id)));
+  const resources = new Set(instances.map((db) => db.resourceId).filter(Boolean));
   const findings: SnapshotFinding[] = [];
   for (const snapshot of snapshots) {
-    if (existing.has(instanceKey(snapshot.region, snapshot.sourceInstanceId))) continue;
+    if (names.has(instanceKey(snapshot.region, snapshot.sourceInstanceId))) continue;
+    if (resources.has(snapshot.sourceResourceId)) continue;
     const price = backupGbMonth(prices, snapshot.region);
     const maxMonthlyUsd = price === null ? null : price * snapshot.allocatedGb;
     findings.push({ ...snapshot, maxMonthlyUsd });

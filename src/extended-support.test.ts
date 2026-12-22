@@ -55,11 +55,15 @@ describe("checkExtendedSupport", () => {
     expect(check({ engineVersion: "14.15" }, at("2026-09-02T00:00:00Z"))?.status).toBe("upcoming");
   });
 
-  it("reports a stopped instance at $0 with its running cost", () => {
-    const finding = check({ engineVersion: "13.9", stopped: true });
-    expect(finding).toMatchObject({ status: "stopped", currentMonthlyUsd: 0 });
-    expect(finding?.runningMonthlyUsd).toBeCloseTo(584, 6);
-  });
+  it.each(["stopped", "failed"])(
+    "does not charge a %s instance, but shows its running cost",
+    (status) => {
+      const finding = check({ engineVersion: "13.9", status });
+      expect(finding).toMatchObject({ status: "not-running", dbStatus: status });
+      expect(finding?.currentMonthlyUsd).toBe(0);
+      expect(finding?.runningMonthlyUsd).toBeCloseTo(584, 6);
+    },
+  );
 
   it("does not charge an instance that opted out", () => {
     const finding = check({ engineVersion: "14.15", extendedSupportDisabled: true });
@@ -110,10 +114,15 @@ describe("projectFleet", () => {
   it("ignores stopped and opted-out instances", () => {
     expect(
       project([
-        { engineVersion: "12.22", stopped: true },
+        { engineVersion: "12.22", status: "stopped" },
         { engineVersion: "14.15", extendedSupportDisabled: true },
       ]),
     ).toBeNull();
+  });
+
+  it("finds the earliest increase beyond the notice period", () => {
+    const fleet = [{ engine: "mysql", engineVersion: "8.0.40" }, { engineVersion: "15.10" }];
+    expect(project(fleet)?.date).toBe("2028-03-01");
   });
 
   it("is null when no increase is left", () => {

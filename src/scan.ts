@@ -101,6 +101,17 @@ async function attempt<T>(
   }
 }
 
+/** True for a replica, or for the source of an instance or Aurora cluster replica. */
+function hasReplication(db: DBInstance): boolean {
+  const replicas = [
+    ...(db.ReadReplicaDBInstanceIdentifiers ?? []),
+    ...(db.ReadReplicaDBClusterIdentifiers ?? []),
+  ];
+  const source =
+    db.ReadReplicaSourceDBInstanceIdentifier ?? db.ReadReplicaSourceDBClusterIdentifier;
+  return replicas.length > 0 || source !== undefined;
+}
+
 function toInstance(db: DBInstance, region: string): DbInstance {
   const tags = (db.TagList ?? []).map((tag) => [tag.Key ?? "", tag.Value ?? ""]);
   return {
@@ -110,12 +121,11 @@ function toInstance(db: DBInstance, region: string): DbInstance {
     engineVersion: db.EngineVersion ?? "",
     instanceClass: db.DBInstanceClass ?? "",
     multiAz: db.MultiAZ === true,
-    stopped: db.DBInstanceStatus === "stopped",
+    status: db.DBInstanceStatus ?? "",
+    resourceId: db.DbiResourceId ?? "",
     inCluster: db.DBClusterIdentifier !== undefined,
     extendedSupportDisabled: db.EngineLifecycleSupport === EXTENDED_SUPPORT_DISABLED,
-    hasReplication:
-      db.ReadReplicaSourceDBInstanceIdentifier !== undefined ||
-      (db.ReadReplicaDBInstanceIdentifiers ?? []).length > 0,
+    hasReplication: hasReplication(db),
     tags: Object.fromEntries(tags),
   };
 }
@@ -126,6 +136,7 @@ function toSnapshot(snapshot: DBSnapshot, region: string): DbSnapshot {
     id: snapshot.DBSnapshotIdentifier ?? "",
     region,
     sourceInstanceId: snapshot.DBInstanceIdentifier ?? "",
+    sourceResourceId: snapshot.DbiResourceId ?? "",
     copiedFromRegion: source && source !== region ? source : null,
     allocatedGb: snapshot.AllocatedStorage ?? 0,
   };
