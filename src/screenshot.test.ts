@@ -5,7 +5,7 @@ import { render } from "./render.js";
 import { buildReport } from "./report.js";
 
 const LINE_HEIGHT = 18;
-const CHARACTER_WIDTH = 7.85;
+const CHARACTER_WIDTH = 8.2;
 const PADDING = 20;
 
 const SAMPLE = scanResult({

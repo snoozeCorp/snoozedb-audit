@@ -78,6 +78,9 @@ afterEach(async () => {
   await aws?.close();
 });
 
+const instance = (id: string, extra: string) =>
+  `<DBInstance><DBInstanceIdentifier>${id}</DBInstanceIdentifier>${extra}</DBInstance>`;
+
 describe("scan", () => {
   it("reads every page and maps instances and finished manual snapshots", async () => {
     await serve(answer);
@@ -101,8 +104,6 @@ describe("scan", () => {
   });
 
   it("reads replication on both sides and the Extended Support opt-out", async () => {
-    const instance = (id: string, extra: string) =>
-      `<DBInstance><DBInstanceIdentifier>${id}</DBInstanceIdentifier>${extra}</DBInstance>`;
     const list = [
       instance(
         "source",

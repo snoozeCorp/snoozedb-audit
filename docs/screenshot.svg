@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 865 598" role="img" aria-label="Sample snoozedb-audit report in a terminal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 901 598" role="img" aria-label="Sample snoozedb-audit report in a terminal">
 <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
 <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
 <text x="20" y="33" fill="#e6edf3">$&#160;npx&#160;snoozedb-audit</text>
