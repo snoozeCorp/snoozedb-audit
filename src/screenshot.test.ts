@@ -61,6 +61,6 @@ ${text.join("\n")}
 it("matches the README screenshot (update it with: npx vitest run -u)", async () => {
   const report = buildReport({ scan: SAMPLE, prices: loadPrices(), now: NOW, extended: false });
   const output = render(report, "table", { cta: true }).trimEnd().split("\n");
-  const svg = terminalSvg(["$ npx snoozedb-audit", "", ...output]);
+  const svg = terminalSvg(["$ snoozedb-audit", "", ...output]);
   await expect(svg).toMatchFileSnapshot("../docs/screenshot.svg");
 });

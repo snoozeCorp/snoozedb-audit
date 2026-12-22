@@ -14,14 +14,22 @@ PostgreSQL 12 goes from about $584 to $1,168 a month, on top of its normal price
 
 ## Usage
 
-Requires Node.js 22 or later.
+Requires Node.js 22 or later. The package is not on npm yet, so do not install `snoozedb-audit` from
+there. Run it from source:
 
 ```bash
-npx snoozedb-audit --region eu-west-3
+git clone https://github.com/snoozeCorp/snoozedb-audit.git
+cd snoozedb-audit
+npm ci --ignore-scripts
+npm run build
 ```
 
 ```bash
-npx snoozedb-audit --all-regions --extended --profile my-sso-profile
+node dist/bin.js --region eu-west-3
+```
+
+```bash
+node dist/bin.js --all-regions --extended --profile my-sso-profile
 ```
 
 | Option             | Effect                                                             |

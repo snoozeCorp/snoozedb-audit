@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 901 598" role="img" aria-label="Sample snoozedb-audit report in a terminal">
 <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
 <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
-<text x="20" y="33" fill="#e6edf3">$&#160;npx&#160;snoozedb-audit</text>
+<text x="20" y="33" fill="#e6edf3">$&#160;snoozedb-audit</text>
 <text x="20" y="51" fill="#e6edf3"></text>
 <text x="20" y="69" fill="#e6edf3">snoozedb-audit&#160;|&#160;us-east-1&#160;|&#160;2026-12-22&#160;|&#160;AWS&#160;prices&#160;of&#160;2026-12-18</text>
 <text x="20" y="87" fill="#e6edf3"></text>
